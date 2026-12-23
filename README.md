@@ -2,7 +2,9 @@
 
 森宮劇文学『ベールダウン』の宣伝用ブラウザゲームです。
 
-[遊ぶ](https://owri30.github.io/veil-down-prototype/)
+[遊ぶ](https://owri30.github.io/veil-down/)
+
+公開先は https://owri30.github.io/veil-down/ に移りました。
 
 無料で遊べます。スマートフォンは横画面でお楽しみください。
 このゲームはフィクションです。実際の婚活の診断や、お金の支払いはありません。
