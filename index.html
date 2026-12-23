@@ -116,6 +116,25 @@
 
 .title-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.title-controls button{min-height:44px}.partner-closing{padding:12px 14px;margin:12px 0;border-left:3px solid #ffcfad;background:#1d2f65;font-size:1.15cqw;line-height:1.8}.memory-entry{border-top:1px solid #7788b1;padding:10px 0}.memory-entry summary{cursor:pointer;color:#ffe0b8}.memory-entry p,.memory-trivia{font-size:14px;line-height:1.8;overflow-wrap:anywhere}
 @media(orientation:landscape) and (max-height:600px),(orientation:landscape) and (max-width:1000px){.game .partner-closing{font-size:14px}.game .title-box{max-height:calc(100dvh - 76px);overflow-y:auto}.game .title-controls{gap:6px}}
+
+/* Air is expressed across the room; preserve approved character/table geometry. */
+.game[data-air="active"][data-screen="talk"]{--window-bg:rgba(28,32,65,.96)}
+.game[data-air="active"] .window{border-color:#b3a1c0;box-shadow:inset 0 0 20px #44354f}
+.game[data-air="active"] .portrait{filter:saturate(.65)}
+.game[data-air="active"] .dialogue-text,.game[data-air="active"] .dialogue{animation:none!important;opacity:1!important}
+.air-controls{position:absolute;right:2%;top:11%;width:20%;height:62%;z-index:9;padding:1cqw;background:#302d50;border:2px solid #d0b2c2;border-radius:.7cqw;display:flex;flex-direction:column;gap:.65cqw;align-items:stretch;justify-content:center;overflow:auto}
+.game[data-air="active"] .right-panel{visibility:hidden}
+.game[data-air="active"] .speech{animation:none!important;opacity:1!important}
+.air-warning{width:100%;font-size:1.05cqw;color:#ffe1ec;text-align:right}
+.air-controls .small-btn{font-size:1.05cqw;padding:.55cqw .7cqw;min-height:3cqw}
+@media(max-height:500px){.air-controls{gap:.3cqw}.air-controls .small-btn{font-size:1.15cqw;padding:.45cqw}.air-warning{font-size:1.15cqw}}
+
+.game[data-connection="close"] .window{border-color:#f5d4dd;box-shadow:inset 0 0 1.2cqw #e8b7c02b,0 0 .55cqw #ffe4c366}
+.nominee-thread{font-size:clamp(10px,.85cqw,16px)!important;line-height:1.45;color:#fce4c6;min-height:2.6em}
+.episode-recollections{margin:.8em 0;max-height:9cqw;overflow:auto;font-size:clamp(11px,.95cqw,17px);line-height:1.65}
+.episode-recollections summary{cursor:pointer;color:#ffe1c4;padding:.4em 0}
+.episode-closing{border-top:1px solid #ffffff30;padding:.5em 0}.episode-closing p{margin:.3em 0}
+@media(prefers-reduced-motion:reduce){.scene-effects *, .feedback,.reply-echo,.drama-note{animation:none!important}}
 </style><style>/* Web stays available on every platform; compact landscape windows use touch UI. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-width:0;min-height:100vh;min-height:100dvh}
@@ -537,6 +556,143 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
  function ending(g,p){const m=memory(g,p);if(p.id==='p28')return null;if(p.id==='p05'&&!m.naoStyle)return '今日お話しできて、うれしかったです。また少しずつ、お互いのことを知っていけたら。';if(p.id==='p05')return m.naoStyle==='joke'?'床ができたら、お客さんがやっと座れましたって報告します。':m.naoFollow==='self'&&m.naoStyle==='window'?'背中に壁がある席も、探してみたいです。さっき、落ち着くって話してくれたので。':'完成したら、写真を見てほしいです。どこが増えたか、一緒に探せたら楽しそうです。';if(p.id==='p04')return m.fujiiStyle||m.fujiiFollow||m.relay?'次までに一品、練習しておきます。失敗した場合のお店も、調べておきます。':'今日のお話、楽しかったです。また、お互いの好きなことを話せたらうれしいです。';if(p.id==='p08')return p.history.some(h=>h.topic==='連絡の頻度')?'帰ったら、今日は楽しかったって送ります。遅くなる方だって、話したばかりですけど。':(m.kimuraStyle||m.relay?'また、お店の話をしながらゆっくりご飯を食べてみたいです。':'今日は、話せてうれしかったです。また、少しずつお互いのことを知っていけたら。');if(p.id==='p06'&&!p.history.some(h=>(h.reply||'').includes('パン屋')))return '次は、話しながら一緒に歩いてみたいです。';return p.appeal&&connected(p)?p.appeal:'今日のお話、楽しかったです。また、少しずつお互いのことを知っていけたらうれしいです。';}
  const api={init,wrap,node,present,commit,greeting,appeal,quick,ending,memory};root.VeilStory=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
+</script><script>/* Personality is disclosed in dialogue, never inferred from clothes or occupation. */
+(function(root){
+ 'use strict';
+ // topic, disclosure, listen/reply, differ/reply, dilemma, plan/reply, alternative/reply, exception
+ const rows=[
+ ['休日','友達と集まるのは好きです。でも疲れた日は、励まされるより静かにしていたいです。','そんな日は、静かに一緒にいるのもよさそうですね。','何か話さなきゃって思わない人だと、ほっとします。','自分は話して元気になる方です。どっちの気分か聞いてもいいですか。','聞いてもらえたら、今日は静かにしたいって言えそうです。',''],
+ ['一人の時間','話すのはゆっくりなんですが、面白い景色を見つけると誰かに見せたくなるんです。','見つけたときの写真、見てみたいです。','写真を撮る理由が、一つ増えました。','自分はその場で話したくなる方です。言葉になるまで待ってもいいですか。','……はい。急がず話せるのは、うれしいです。',''],
+ ['休日','好きな作品は、一人で見たい日と、誰かと話したい日があるんです。','見終わってから、話したい日か聞いてみたいです。','それなら、余韻に浸る時間も取れますね。','自分はすぐ感想を話したくなります。少し待ってから交換しませんか。','少し待ってもらえたら、私から話し始めるかもしれません。',''],
+ ['休日','失敗するとつい笑ってごまかしますけど、本当は、もう一回やりたいんです。','笑いながらでも、もう一回付き合いたいです。','失敗したところで終わらなくていいんですね。ちょっと心強いです。','自分なら一度休みます。また挑戦するときに呼んでもらえますか。','それも助かります。次は、できたって言いたいです。',''],
+ ['一人の時間','作りかけを見せるのは好きです。でも、完成を急かされると手が止まるんです。','途中の変化を、ゆっくり見せてもらいたいです。','完成前にも見せたい相手がいるの、いいですね。','自分は完成が気になる方です。でも締め切りにはせず、楽しみに待ちます。','楽しみにしてくれるのと、急かすのは違いますもんね。',''],
+ ['休日','計画を立てるのは好きなのに、出かけた先で予定を変えるのも好きなんです。','計画は持って、寄り道も残しておくのはどうですか。','それです。予定を捨てるんじゃなくて、楽しみを増やしたくて。','自分は予定どおりだと安心します。寄り道の時間だけ先に取れますか。','そういう違いなら、一緒に考えられそうです。',''],
+ ['一人の時間','部屋は片づけたいけど、休みの日まで時計どおりにはしたくないです。','片づけることだけ決めて、時間はその日に相談したいです。','きっちりしない日も一緒に過ごせそうですね。','自分は時間を決めたい方です。午前か午後くらいの約束ならどうですか。','そのくらいなら、休みの気分も残りますね。',''],
+ ['結婚観','よく行くお店は変えない方ですが、暮らしまで全部いつもどおりにしたいわけじゃないです。','変えたいことが出たら、聞かせてほしいです。','変わらない人だって決めつけられなくて、よかったです。','自分は新しいことを試すのが好きです。一つずつ誘ってもいいですか。','一度に全部でなければ。そちらの好きなものも知りたいです。',''],
+ ['休日','にぎやかな場所は好き。でも帰り道は、黙って歩きたくなることがあります。','楽しかった余韻を、そのまま持って帰る感じでしょうか。','そう、それです。黙っていても、つまらないわけじゃなくて。','自分は帰りも話したくなりそうです。静かにしたいって言ってもらえますか。','言っても気まずくならないなら、うれしいです。',''],
+ ['休日','相談するとき、意見は聞きたいんです。でも、決めるところまで任されると困ります。','一緒に考えて、最後は自分で決めたいんですね。','そうです。聞いてもらえるだけで、考えがまとまる日もあります。','自分は答えを出したくなります。今日は聞く日か、意見がほしい日か聞いてもいいですか。','それなら、すれ違わずに話せそうです。','相談の途中で、そちらと違う方を選んだら？','違っても、決めた理由を聞いて応援したいです。','自分の意見が採用されるかより、私の話を聞いてくれるんですね。','少し残念には思うかも。でも決めるのはそちらですね。','残念って言っても、決めるところは渡してくれる。それなら話せます。','選んでから迷い直した日も、すぐ結論を迫られたくはないです。'],
+ ['休日','一人で過ごす時間は好きです。でも誘われないままだと、少し寂しいこともあります。','断っても大丈夫な誘い方なら、声をかけていいですか。','はい。断ったら次がなくなる、と思わずに済むなら。','自分から誘うのは苦手なので、行きたい日は声をかけてもらえるとうれしいです。','お互い、誘ってもらうのを待ってたら気づけませんもんね。','一度断った次の週、また誘うのはどう思いますか？','前に断った理由を決めつけず、また聞いてみたいです。','断った日と、会いたくないかどうかは別なんです。','次に都合がよさそうな時期を、一度聞きたいです。','時期なら答えやすいです。約束にしすぎないくらいで。','その日だけは、理由を説明せず休みたいこともあります。'],
+ ['休日','人に贈り物を選ぶのは好きですが、自分の誕生日に大きなサプライズは照れるんです。','自分がするのと、されたいことは別なんですね。','わかってもらえて、ちょっと安心しました。','自分は驚かせたくなる方です。小さなものでも、先に聞いていいですか。','先に聞かれたら、楽しみに待つ方になれます。','祝い方を先に決めたら、楽しみが減ると思いますか？','何をするか決めていても、一緒に過ごすのを楽しみにできます。','私も、その方が落ち着いて喜べます。','品物は内緒でも、渡す日と場所は相談したいです。','全部内緒でなければ、構えずにいられそうです。','その年は、何もせず休みたいと言うかもしれません。'],
+ ['休日','普段は決める役が多いです。でも、何でも決めたいわけではないんです。','任せたい日もあるんですね。','そう言うと、意外だって言われるんですけど。','自分も決めるのは苦手です。二人とも苦手な日はどうしましょう。','苦手って先に言えるなら、二人で絞るところからできますね。','二人とも任せたい日の夕飯なら、どう決めます？','候補を一つずつ出して、今日はどちらか選びませんか。','全部を一人で抱えなくていいの、助かります。','今日は近い店、次は食べたい店、と交代にしてみたいです。','決め方を先に相談するのも、ありですね。','交代にした日でも、急に食べられないものが出ることはあります。'],
+ ['休日','普段は人に任せるのが平気です。でも休日の小さな楽しみだけは、自分で選びたいです。','何を選ぶ時間が好きなのか、聞いてみたいです。','小さなことを、大事にしていいんですね。','自分にも譲れない楽しみがあります。ぶつかったら相談できますか。','最初から全部合わせるより、そう話してもらえる方がいいです。','同じ日に、違うところへ行きたくなったら？','別々に楽しんでから、帰って話す日も作りたいです。','一緒にいない時間の話も、楽しみにできそうですね。','今回は一緒に行って、次は自分の行きたい場所を相談したいです。','毎回こちらだけに合わせないなら、それも考えたいです。','次の予定まで、借りを返す義務みたいにはしたくないです。'],
+ ['休日','初対面でも話せますけど、親しくなる約束はゆっくり考えたいです。','話しやすさと、すぐ決められるかは別なんですね。','そうなんです。話せるから何でも平気、ではなくて。','自分は早く次の約束をしたくなる方です。まず短いお茶ならどうでしょう。','短い時間からなら、考えてみたいです。','次に会う日を、今日中に決めたいと言われたら？','連絡する時期だけ相談して、日程はあとで決めたいです。','考える時間があると、こちらからも誘いやすいです。','自分は決まると安心しますが、今日は希望を伝えるだけにします。','急ぎたい気持ちも、押しつけず話してくれるんですね。','あとで考えて、今回は見送りたいと思うこともあります。'],
+ ['休日','知っていることを話すのは好き。でも、知らないことを教えてもらうのも好きです。','詳しいかどうかを競わず、交換したいです。','知らないって言っても楽しい会話、いいですね。','自分は説明が長くなりがちです。長かったら止めてもらえますか。','止めてもいいなら、気楽に聞けます。','興味が違って、途中でわからなくなったら？','わからなくなったところを、その場で聞きたいです。','そこから話し直せる方が、私は楽しいです。','一度休んで、あとで短いおすすめを一つ教えてほしいです。','今は入らないって言ってもらえる方が、合わせたふりよりいいです。','好きなものを、最後まで好きになれないこともありますよね。'],
+ ['一人の時間','楽しく話したあとでも、帰ったら誰とも話さず休みたい日があるんです。','楽しかったことと、疲れたことは両方ありますよね。','そう言ってもらえると、明るくし続けなくていいんですね。','自分は帰ってからも話したい方です。短い挨拶だけ送ってもいいですか。','返事は翌日でもいいなら、それはうれしいです。','その日のうちに感想を返せなかったら？','返事は待ちます。次に話せるときに聞きたいです。','待つ時間も責められないなら、自然に返せます。','自分は気になる方なので、返事を待たない挨拶だと先に伝えたいです。','自分の気持ちも話した上で、急かさないでいてくれるんですね。','翌日になっても、まだ休みたい日があるかもしれません。'],
+ ['休日','普段の出費は考えます。でも、誰かにかけてもらった手間は金額で数えたくないです。','安くても、考えてくれた時間がうれしいんですね。','そうです。値段が見えないところも、大事にしたくて。','自分は予算を決めると安心します。金額と気持ちは分けて相談したいです。','分けて話せるなら、お金の相談も冷たくならないですね。','贈り物の予算が、二人で違っていたら？','同じ金額より、無理なくできる範囲を聞きたいです。','帳尻より、お互いの暮らしが続く方が大事です。','上限だけ相談して、何を選ぶかは任せ合いたいです。','その中で選ぶ楽しさも残せますね。','高い物がほしい年も、何もいらない年もありそうです。'],
+ ['休日','すぐ決める方だと思われますが、親しい人には結論のない話も聞いてほしいです。','決める前の、まとまらない話もしてみてほしいです。','今すぐ答えを出さなくていいなら、話したいことがあります。','自分は解決策を考えがちです。今日は聞く方がいいか、確かめてもいいですか。','その一言があれば、今日は聞いてって言えます。','話している途中で、さっきと考えが変わったら？','どこで変わったのか聞いて、一緒に整理したいです。','前と言ったことが違う、だけで止められないのは助かります。','自分も混乱したら、今の考えを聞き直したいです。','わかったふりより、その方が話が続きます。','聞いてもらったあとで、まだ結論を出さないこともあります。'],
+ ['休日','困っている人を放っておけない方です。でも、自分が困るとすぐには頼れません。','助ける側に慣れていても、頼るのは別なんですね。','頼ればいいって、頭ではわかるんですけどね。','自分は気づくのが遅い方です。小さな頼みから言ってもらえるとうれしいです。','小さくなら、練習できるかもしれません。','頼みたいことがあっても、言葉にできない日は？','一度だけ声をかけて、答えを急がず待ちたいです。','何度も聞かれるより、そのくらいが話し出せそうです。','選べる小さな手伝いを二つだけ聞いてみたいです。','何も頼まない方も選べるなら、答えやすいです。','手伝ってもらったあと、すぐ元気にはなれないかもしれません。'],
+ ['一人の時間','予定を立てるのは好きですが、親しい人となら何もしない日も欲しいです。','何もしない時間も、一緒に過ごす予定に入るんですね。','何かして楽しませ続けなくていいなら、落ち着きます。','自分は出かけたい日が多いです。別々に過ごす日も相談したいです。','一緒にいるために、毎回どちらかが我慢するよりいいですね。','何もしない日に、片方だけ急に出かけたくなったら？','予定変更を話して、別行動でも気まずくならないようにしたいです。','変更を隠さず話してくれるなら、休む方も安心です。','短い散歩だけ一緒にどうか、一度聞いてみたいです。','断れる誘いなら、気分が変わることもありそうです。','前は断ったから今日は行く、と義務にはしたくないです。'],
+ ['休日','目立つのは苦手ではないんですが、好きなものを話すときは少し照れます。','詳しくなくても、好きな理由を聞いてみたいです。','評価されるためじゃなく話せるなら、聞いてほしいです。','自分も好きな話は照れます。一つずつ交換しませんか。','先に全部話さなくていいなら、始めやすいですね。','好きな理由をうまく説明できなかったら？','説明できるところまでで、話を聞きたいです。','うまい説明をしなくていいんですね。','自分が気になったところを、一つだけ聞いてもいいですか。','試す質問ではないなら、一緒に考えられそうです。','聞いても、そちらには良さがわからないかもしれません。'],
+ ['休日','一人で出かけるのは平気ですが、帰ったら今日のことを聞いてほしいです。','離れて過ごした日の話も、一緒の時間になるんですね。','行動を報告するのとは違うんです。面白かったことを話したくて。','自分は一緒に出かけたい方です。別々の日も、帰って話せますか。','一緒に行かない日は寂しいって、責めずに言ってくれるなら。','帰る時間を決めたくない日だったら？','予定を管理せず、会ってから話を聞きたいです。','自由にしていいのと、興味がないのは違うんですね。','待ち合わせるなら時間を相談して、別行動なら決めずにいたいです。','同じ日に何を約束したかで分けられるなら、安心です。','帰ってすぐには、話す元気がないこともあります。'],
+ ['休日','褒められるとうれしいです。でも違うと思ったところも、聞きたいんです。','好きなところも、迷ったところも話していいですか。','何でもいいって言われるより、ずっと聞きたいです。','自分は感想をまとめるのが遅いです。あとで言ってもいいですか。','時間をかけて考えてくれるのも、うれしいです。','二人の感想が反対だったら？','どこでそう感じたか、お互いに一つずつ話したいです。','同じ結論にしなくても、話す楽しみがありそうです。','自分の感想は残して、そちらの見方も聞きたいです。','どちらかを消さずに、二つ置いておけるんですね。','聞いたあとでも、好きにはなれないこともあります。'],
+ ['休日','不確かなことは苦手です。でも、大事な人に何でも約束してほしいわけじゃないです。','できることと、まだわからないことを分けて話したいです。','できない約束より、今の本当のことを聞ける方が安心します。','自分は予定を変えることがあります。変わったときに早めに話す形ではどうですか。','変わらないふりをされるより、その方が相談できます。','約束したあとで、できなくなったら？','できないとわかった時点で伝えて、次を相談したいです。','理由を後付けせず、途中で話してくれるなら。','自分も残念には思います。どう変えるか、一緒に考えたいです。','残念な気持ちも隠さず、その先を話せるならいいですね。','代わりの日を、すぐ決められない場合もあります。'],
+ ['一人の時間','世話をするのは嫌いじゃないです。でも、気づいた方が全部やるのは続かないと思います。','気づかなかった方も、相談して担当したいです。','気づけるかどうかだけで、役割が固定されないのは助かります。','自分は気づくのが遅いです。担当を決めてから動く方が続きそうです。','苦手を隠さず、やり方を考えてくれるんですね。','担当の日に、片方が疲れていたら？','その日は代わって、あとで無理のない分け方を相談したいです。','助けたことが、ずっと片方の仕事にならなければ。','できる分だけ分けて、今日は残す家事も決めたいです。','全部終えるより、二人とも続けられる方がいい日もありますね。','一度代わったことを、いつまでも借りにはしたくないです。'],
+ ['休日','好みが合うとうれしいです。でも、何でも同じって言われると少し不安になります。','違うところも、言葉にしていいですか。','はい。合うところを見つけたときも、その方がうれしいです。','自分はつい合わせがちです。考える時間をもらってから答えてもいいですか。','すぐ同じって言うより、考えてくれる方が安心です。','好きな過ごし方が、一つも重ならない日だったら？','別々に楽しんで、あとで一つ話を交換したいです。','同じことをしなくても、知り合えるんですね。','小さく試せるものを、一つずつ紹介し合いたいです。','合わなかったらそう言えるなら、試してみたいです。','試しても合わなかったときに、無理に好きと言わないでほしいです。']
+ ];
+ const mori=[
+ ['一人の時間','気になることがあると、つい寄り道してしまいます。予定どおりの日も好きなんですけど。','寄り道で見つけたものも、聞いてみたいです。','それなら、次は小さな発見も覚えておきたくなります。','自分は予定どおりだと安心します。寄り道の時間を取るのはどうですか。','違う楽しみ方も、相談できますね。',''],
+ ['一人の時間','人の話を聞くのは好きですが、話したくないところまで聞きたいわけではないんです。','話せる範囲を、一緒に確かめながら話したいです。','その方が、お互いに気楽ですね。','自分は話してから言いすぎたと気づきます。途中で止めてもいいですか。','もちろん。そこで話を切り替えましょう。','聞いていて気になる続きがあっても、話したくないと言われたら？','そこまで聞かせてもらったことを受け止めたいです。','続きがなくても、聞いた話は残りますからね。','別の話を、こちらから一つ出してもいいですか。','話す方も、話さない方も選べるといいですね。','あとで気が変わることもあります。'],
+ ['一人の時間','人の意外な一面は気になります。でも、その人を一言でわかったことにはしたくないです。','一度聞いたことも、その日によって違うか確かめたいです。','聞き直してもいいと思えるのは、いいですね。','自分は印象で覚えがちです。違ったら言ってもらえますか。','決めつけたままより、話し直せる方がいいですね。','前に聞いたことと違う話になったら？','変わったのか、場面が違うのか聞いてみたいです。','同じ人でも、いろんな日がありますから。','前の印象をいったん置いて、今の話を聞きたいです。','今どう思っているかを聞いてもらえるなら。','理由まで、すぐ言葉にできないこともあります。']
+ ];
+ function profile(p,level){return p.id==='p28'?mori[level]:rows[Number(p.id.slice(1))-1];}
+ function key(p,level){return p.id+'-'+level;}
+ function memory(p){return p.story?.memory?.episode||null;}
+ function choice(id,text,reply,delta,extra={}){return {id,text,reply,delta,noBold:true,...extra};}
+ function nodeOf(p,g,stage,prompt,choices){return root.VeilStory.wrap(p,g,{key:'episode-'+key(p,g.config.level)+'-'+stage,topic:profile(p,g.config.level)[0],title:'話してわかった一面',prompt,choices});}
+ function stamp(p,g,route,text,plan){return {episode:{key:key(p,g.config.level),route,text,plan:plan||null}};}
+ const exceptions={
+  p19:['今日は整理するだけの日にしてもいいと思います。','話すこと自体を急がなくていいなら、もう少し話したいです。','自分の意見も残しておきます。決めたくなったとき、また話しませんか。','結論を預けるんじゃなく、話し相手になってくれるんですね。','では、次に会うまでには答えを出しておきましょう。','次まで、も期限になってしまうので。'],
+  p20:['お礼の言葉も急がなくていいです。必要な手伝いだったか、あとで聞きたいです。','助けてもらったらすぐ笑わないと、と思わずに済みます。','自分も休む時間は取ります。その上で、できることを相談したいです。','そちらまで無理をしないなら、頼みやすいです。','気分転換になるまで、こちらから話しかけ続けます。','その日は、話し続けるのもしんどいかもしれません。'],
+  p21:['断った回数は数えず、その日の気分を聞きたいです。','一緒にいる日が、帳尻合わせにならないのはいいですね。','自分が寂しい日は、それは伝えたいです。参加するかは別に相談しませんか。','気持ちを話すのと、行動を強制するのを分けてくれるんですね。','公平に、次は必ず一緒に出かけるルールにしましょう。','公平にするためでも、毎回は約束しづらいです。'],
+  p22:['良さがわからなくても、好きだという話を聞くのは楽しいです。','同じ感想にしなくても、話していいんですね。','自分が好きなものも一つ話します。良さが伝わらなくても大丈夫です。','一方だけが説明を頑張る形じゃないの、助かります。','理解できるまで、お互いに説明し続けましょう。','説明できないまま、好きなこともあるんです。'],
+  p23:['帰った日は挨拶だけにして、話したくなったときに聞きたいです。','報告の期限がないなら、話したい気持ちも残りそうです。','自分は楽しみに待ってしまうので、今日は休むって一言あると安心します。','聞きたい気持ちも、急かさず話してくれるんですね。','忘れないうちに、帰ったら全部聞かせてほしいです。','全部は、帰ってからの宿題みたいになってしまうかも。'],
+  p24:['自分の感想はそのままにして、違う見方を持ち帰りたいです。','好きになれなくても、聞いたことは残るんですね。','感想の話を休んで、別の好きなことを交換するのもいいですね。','同じ話をずっと続けなくてもいいなら、気楽です。','次に会うまでに、良さがわかるまで見直します。','そこまで合わせなくても、今の感想を聞きたいです。'],
+  p25:['今は決められないとわかった時点で、一度話してほしいです。','次の日まで決めてからじゃなくても、連絡していいんですね。','自分にも空けられない日があります。予定が見えてから、両方を相談したいです。','片方の都合だけで決めずに済むなら、安心です。','では、代わりの日が決まってからまとめて連絡してください。','決まるまで黙っていると、できなくなったことも伝えられないので。'],
+  p26:['毎回きっちり返すより、無理が続いていないか相談したいです。','貸し借りの記録より、続けられるかを見てくれるんですね。','自分も引き受けきれない日は伝えます。その日は残す家事を決めませんか。','誰かが全部抱えなくてもいいなら、話しやすいです。','代わるたびに、次の担当を一回分増やせば公平ですね。','一回ずつ返せないくらい疲れている日も、ありそうなので。'],
+  p27:['合わなかったところも話したいです。紹介してくれたこととは別に。','紹介したことまで否定されたとは思わず、聞いてみたいです。','自分はまた別のものを紹介します。お互い、断れる交換にしませんか。','合わないものがあっても、次の話ができるんですね。','せっかくなので、好きになるまでは続けてみます。','それだと本当の好みが、聞けなくなりそうです。'],
+  p28:['理由はあとで浮かんだら聞きたいです。今日は今の話を聞きます。','言葉になっているところからで、いいんですね。','わからないところは、わからないまま持ち帰って考えてみます。','すぐ一言にまとめないでいてくれるんですね。','説明できる形になるまで、今ここで考えましょう。','今は言葉にするのが難しいこともあるので。']
+ };
+ function confirmation(p,g,row,route,text,plan){const ex=exceptions[p.id];return nodeOf(p,g,'confirm-'+route,row[11]+'\nさっきの「'+plan+'」なら、その場合はどうしましょう。',[
+  choice('ep-revise',ex[0],ex[1],3,{remember:stamp(p,g,route,text,plan),episodeBeat:true}),
+  choice('ep-own',ex[2],ex[3],3,{remember:stamp(p,g,route,text,plan),episodeBeat:true}),
+  choice('ep-fixed',ex[4],ex[5],-1)
+ ]);}
+ function negotiate(p,g,row,route,text){return nodeOf(p,g,'negotiate-'+route,row[6],[7,9].map((i,j)=>{const plan=row[i];return choice('ep-plan-'+j,plan,row[i+1],j?3:4,{remember:stamp(p,g,route,text,plan),episodeBeat:g.config.level===1,followup:g.config.level===2?confirmation(p,g,row,route,text,plan):undefined});}).concat(choice('ep-force','そこは、そちらがこちらに合わせれば解決しませんか。','片方だけが合わせ続ける形では、少し難しいです。',-3)));}
+ function node(g,p,topic){const row=profile(p,g.config.level);if(!row||topic!==row[0])return null;const prev=memory(p);
+  if(g.phase==='final'&&prev)return reunion(g,p,row,prev);
+  if(p.story?.seen?.includes('episode-'+key(p,g.config.level)+'-first'))return null;
+  return nodeOf(p,g,'first',row[1],[0,1].map(route=>{const i=route?4:2,text=row[i];return choice('ep-route-'+route,text,row[i+1],3,{remember:stamp(p,g,route,text),episodeBeat:g.config.level===0,followup:g.config.level?negotiate(p,g,row,route,text):undefined});}).concat(choice('ep-assume','そういうことは、最初に決めたら変えない方がいいですよ。','場面によって違うことも、話せたらと思ったんですけど。',-2)));
+ }
+ function reunion(g,p,row,prev){return nodeOf(p,g,'reunion','さっき「'+prev.text+'」と言ってくれましたね。'+(prev.plan?'「'+prev.plan+'」という話も、覚えています。':'')+'\n今日は、そちらが落ち着く過ごし方も聞いてみたいです。',[
+  choice('ep-reunion-share','自分も、気を張らずに一緒にいられる時間が好きです。',p.id==='p28'?'そういう時間の感じも、お話で聞けると面白いですね。':'さっきは自分のことを話していたので。今度は、そちらのことも少し知れてうれしいです。',3,{remember:{episodeReunion:true},episodeBeat:true}),
+  choice('ep-reunion-differ','自分は少し違って、新しいことを一緒に試す時間が好きです。','違う楽しみ方も聞けてよかったです。どちらかだけに合わせず、相談したいです。',3,{remember:{episodeReunion:true},episodeBeat:true}),
+  choice('ep-reunion-slow','まだうまく言えません。もう少し考えてから話してもいいですか。','もちろん。今すぐ同じって言われるより、その方が話しやすいです。',2,{remember:{episodeReunion:true},episodeBeat:true})
+ ]);}
+ function greeting(g,p){const m=memory(p);return m?'さっきの「'+m.text+'」、覚えています。今度は、そちらの話も聞きたいと思っていました。':null;}
+ function hint(g,p){const m=memory(p);return m?(p.story.memory.episodeReunion?'お互いの過ごし方を話せた':'続き：そちらが落ち着く過ごし方'):'まだ話していない一面がある';}
+ function ending(g,p,matched){const m=memory(p);if(!m||p.id==='p28')return null;if(!matched)return p.story?.memory?.episodeReunion?'今日は、お互いの違いも話せてよかったです。ここまで聞かせてくれて、ありがとうございました。':'「'+m.text+'」って言ってくれたこと、うれしかったです。今日は、ここまででも話せてよかったです。';return m.plan?'さっきの「'+m.plan+'」、次は本当に相談してみたいです。今日だけの話で終わらせたくないなと思って。':'「'+m.text+'」って言ってくれたでしょう。あのとき、もう少し話したいなと思ったんです。';}
+ function quick(g,p){const m=memory(p);if(!m)return null;return nodeOf(p,g,'quick','さっきの話、聞いてくれてありがとうございます。もう少し、そちらの話も聞いていいですか？',[
+  choice('ep-quick-self','はい。次は自分のことも話したいです。','うれしいです。自分ばかり話してしまったので。',3),
+  choice('ep-quick-listen','先に、言いかけていたことがあれば聞きたいです。','では、もう一つだけ。そのあと、そちらの話も聞かせてください。',3),
+  choice('ep-quick-later','今は言葉を探しています。少し待ってもらえますか。','はい。急いで答えなくても大丈夫です。',2)
+ ]);}
+ function collection(book){return Object.keys(book.clips||{}).filter(k=>/^p\d{2}\|personality-[012]$/.test(k)).length;}
+ function commit(g,p,c){if(c.hesitant||c.timedOut)return;if(c.episodeBeat){p.story.memory.episodeBeats=(p.story.memory.episodeBeats||0)+1;return p.id==='p28'?'言葉を交わすテンポが、少し合ってきた。':'相手から、こちらの言葉を大切に返してくれた。';}return '';}
+ const api={profile,node,greeting,hint,ending,commit,memory,quick,collection};root.VeilEpisodes=api;if(typeof module!=='undefined')module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>/* Explicit boundaries, not idle-time or sentiment inference. Plain saved state. */
+(function(root){
+ 'use strict';
+ // topic, boundary, insistence, response in the moment, acknowledgement
+ const rows=[
+ ['好きな食べ物','毎食食べているわけではないので、好きな味の話をしたいです。','でも、食生活は直した方がいいですよ。','食生活への口出しをやめる','そうですね。おすすめの味の話に戻りましょう。'],
+ ['仕事','少し言葉を探していました。急がず話してもいいですか。','もっとテンポよく答えてください。','急かさず、少し待つ','……ありがとうございます。いつもの道の話を、しようと思っていました。'],
+ ['映画・動画','知らない作品なら、知らないまま聞いてもらって大丈夫です。','知ってますよ。だいたい全部同じでしょう。','知らないと正直に伝える','それなら、どんな話なのかから話せますね。'],
+ ['料理','今日は、作った話をしたかっただけなんです。教わる相談ではなくて。','でも、上達するには言う通りにした方が。','助言をやめ、続きを聞く','……ありがとうございます。ちょっと焦がした話なんですけど。'],
+ ['最近ハマっていること','売るためではなく、作るのが楽しいんです。','でも売れなければ、もったいないですよ。','売る話をやめ、楽しみを聞く','そうなんです。小さなところを作る時間が好きで。'],
+ ['出身地','好きだからって、何でも詳しいわけではないですよ。','車が好きなら、そのくらいわかりますよね。','知識を試す質問をやめる','詳しさを試されるより、出かけた話をしたいですね。'],
+ ['家事の分担','全部引き受けるのではなく、分担の話をしたいです。','得意なら、全部やってくれればいいのに。','自分の担当も考えると伝える','そうやって相談できるなら、話しやすいです。'],
+ ['連絡の頻度','返信が遅いときにも事情はあります。速さだけで決めないでほしいです。','でも、好きならすぐ返信できますよね。','返信を急かす言葉を引く','それぞれのペースを、相談できたらいいですね。'],
+ ['好きなタイプ','前の恋愛の詳しいことは、今日は話したくないです。','別れた理由くらい、教えてくださいよ。','過去への質問を取り下げる','ありがとうございます。今好きなことの話なら、できます。'],
+ ['仕事','私の話も、最後まで聞いてもらっていいですか。','それより、自分の成功した話を聞いてください。','遮った話の続きを聞く','では、さっき話しかけていたところから。'],
+ ['一人の時間','怒っていません。少し考えていただけです。','本当に？ 何か悪いこと言いました？','沈黙を埋めず、少し待つ','……急いで埋めなくてもいいんですね。それは、楽です。'],
+ ['好きな食べ物','好きなお店の話で、浪費しているという話ではないです。','でも、そういう人はお金がかかりそうです。','値段で決めつけた言葉を引く','値段以外にも、好きな理由があるんです。'],
+ ['家事の分担','一つでも、そちらの希望を聞きたいです。','何でもいいので、全部決めてください。','自分の希望も一つ伝える','小さな希望でも聞けると、一緒に考えられます。'],
+ ['仕事','今は、経営の助言をお願いしているわけではないんです。','でも、自分の方法に変えた方がいいです。','頼まれていない指導をやめる','まずは普段の話ができると、うれしいです。'],
+ ['理想のデート','まだ、その呼び方は少し近すぎるかな。','呼び捨てくらい、気にしないでください。','呼び方を元に戻す','そのくらいの距離から、少しずつ話せたら。'],
+ ['最近ハマっていること','まず、どんなものか説明してもいいですか。','聞かなくても、つまらないのはわかります。','否定をやめ、説明を聞く','聞いてから考えてもらえるなら、うれしいです。'],
+ ['休日','今日は少し疲れていて。落ち着いて話したいです。','もっと明るくしないと、楽しくないですよ。','盛り上げようとせず聞く','このくらいのテンポなら、無理せず話せます。'],
+ ['お金・年収','自慢より、実際どう考えているかを聞きたいです。','細かいことより、稼げる自分ってすごいでしょう。','自慢をやめ、わかる範囲を話す','はっきりしないことも、そう言ってもらえる方が安心です。'],
+ ['仕事','今できていることを、一つ聞いてもいいですか。','具体例より、将来すごくなる話を聞いてください。','大きく言った部分を訂正する','その方が、今の考えが伝わります。'],
+ ['料理','今日は仕事を離れて、料理の話をしたいです。','その前に、体調の相談に答えてください。','健康相談をやめ、料理へ戻す','ありがとうございます。今日はその方が、気楽に話せます。'],
+ ['家事の分担','何でもできると合わせなくても、本当のところを聞きたいです。','全部できます。細かく聞かないでください。','できることと苦手を分けて話す','その方が、どう分けるか相談できますね。'],
+ ['好きな食べ物','肩書きで人を比べるより、好きなものの話をしたいです。','でも、年収順に比べるのがわかりやすいですよ。','参加者の順位づけをやめる','では、さっきの食べ物の話に戻りましょう。'],
+ ['旅行','自分の行動は、自分で決めたいです。','毎回許可を取ってくれないと困ります。','行動を管理する要求を引く','お互いに、その自由があるといいですね。'],
+ ['最近ハマっていること','褒めるより、どこが気になったか聞けるとうれしいです。','とにかく全部すごいです。説明は大丈夫。','わからないところを聞く','わからないまま聞いてもらって、大丈夫ですよ。'],
+ ['お金・年収','確実だと言える根拠を、確認したいです。','絶対です。理由は聞かないでください。','断言を取り消し、不確かだと伝える','その区別がつく方が、話しやすいです。'],
+ ['家事の分担','家事をすることと、全部引き受けることは違います。','慣れている方が、全部やればいいでしょう。','相手任せの前提を引く','では、自分たちでどう分けたいか、話しましょう。'],
+ ['連絡の頻度','合わせるより、そちら自身の好みを聞きたいです。','自分の好みは、あなたと全部同じです。','違っても自分の好みを話す','違うところがあっても、そこから話せますから。'],
+ ['最近ハマっていること','私からも少し話していいですか。','その前に、まだ自分の話が続くんです。','自分の話を区切って聞く','ありがとうございます。では、私からも少し。']
+ ];
+ const profiles=Object.fromEntries(rows.map((r,i)=>['p'+String(i+1).padStart(2,'0'),{topic:r[0],boundary:r[1],insist:r[2],repair:r[3],reply:r[4]}]));
+ function decorate(p,n){const cfg=profiles[p.id];if(!cfg||n.topic!==cfg.topic)return n;const choices=n.choices.some(c=>c.delta<0)?n.choices:[...n.choices.slice(0,3),{id:'air-intrude',text:cfg.insist,reply:cfg.boundary,delta:-2}];return {...n,choices:choices.map(c=>c.delta>=0||c.airStart?c:{...c,followup:{key:n.key+'-boundary',topic:n.topic,prompt:c.reply+'\n'+cfg.boundary,title:'相手の言葉を受け止める',choices:[{id:'air-respect',text:cfg.repair,reply:cfg.reply,delta:0},{id:'air-insist',text:cfg.insist,reply:'……'+cfg.boundary,delta:0,airStart:true}]}})};}
+ const styles=['space','wait','honest','listen','listen','space','concrete','space','space','listen','wait','listen','concrete','space','space','listen','wait','honest','concrete','space','honest','space','space','concrete','honest','concrete','honest','listen'];
+ Object.values(profiles).forEach((p,i)=>p.style=styles[i]);
+ function start(m,p){m.air={active:true,elapsed:0,lost:0,wrong:0,step:0,wait:0};p.airMemory='unresolved';}
+ const options={
+  wait:[['wait','言葉を挟まず、少し待つ'],['nod','笑って、うなずく'],['ask','質問をもう一つ重ねる']],
+  listen:[['listen','うなずいて、続きを促す'],['wait','黙って待つ'],['change','別の話題を出す']],
+  honest:[['honest','よく見せようとした言葉を訂正する'],['nod','笑って、うなずく'],['change','別の話題を出す']],
+  space:[['space','今の質問や要求を取り下げる'],['listen','もう少し詳しく聞く'],['nod','笑って、うなずく']],
+  concrete:[['concrete','自分の考えを一つ答える'],['nod','同じです、と合わせる'],['wait','黙って待つ']]
+ };
+ function actions(m,p){const cfg=profiles[p.id];if(m.air.step&&cfg.style==='listen')return [['return','「さっき話しかけていた続きを聞きたいです」'],['change','自分の似た経験を話し始める'],['finish','受け止めて締めくくる']];if(m.air.step&&cfg.style==='concrete')return [['detail',p.id==='p07'||p.id==='p26'?'「まず、自分の洗濯は自分で担当します」':p.id==='p19'?'「大きな話をしましたが、今は目の前の仕事を覚えているところです」':p.id==='p24'?'「まだよくわからないので、一番気に入っているところを聞きたいです」':'「自分は、休む日も先に相談して分けたいです」'],['evade','「細かいことは、そちらに合わせます」'],['finish','受け止めて締めくくる']];return options[cfg.style];}
+ function respond(m,p,key){const a=m.air,cfg=profiles[p.id];if(!a?.active)return {done:false};if(key==='finish'){repair(m,p);return {done:true,finish:true,text:cfg.reply};}if(cfg.style==='wait'&&key==='wait'){a.wait=2;return {done:false,text:'……少し待ってみる。言葉を急がず、相手に返す。'};}if(cfg.style==='listen'&&key==='listen'){a.step=1;return {done:false,text:'……まだ話しても、大丈夫ですか。'};}if(cfg.style==='concrete'&&key==='concrete'){a.step=1;return {done:false,text:'例えば、どんなふうに考えていますか。'};}if(key===cfg.style&&['space','honest'].includes(key)||a.step&&((cfg.style==='listen'&&key==='return')||(cfg.style==='concrete'&&key==='detail'))){repair(m,p);return {done:true,text:cfg.reply};}a.wrong++;a.step=0;a.wait=0;return {done:false,text:cfg.style==='listen'?'さっきの話を、聞いてほしいんです。':cfg.style==='wait'?'少し考えてから話したいので、急かさないでもらえると。':cfg.boundary};}
+ function tick(p,m,dt){const a=m.air;if(!a?.active)return 0;a.elapsed+=dt;const count=Math.floor(a.elapsed+1e-8);if(!count)return 0;a.elapsed-=count;const loss=Math.min(count,p.score-1);p.score-=loss;a.lost+=loss;return loss;}
+ function repair(m,p){if(!m.air?.active)return false;m.air.active=false;p.airMemory='repaired';return true;}
+ function greeting(p){return p.airMemory==='repaired'?'さっきは、言い直してくれてありがとうございました。改めて、お話しできたら。':p.airMemory==='unresolved'?'さっきの話、少し引っかかったままで。今度は、お互いの話を聞けたらと思います。':null;}
+ const api={profiles,decorate,start,tick,repair,greeting,actions,respond};root.VeilAir=api;if(typeof module!=='undefined')module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
 </script><script>/* Local-only progress; functions remain in code, checkpoints contain plain data. */
 (function(root){
  'use strict';
@@ -552,13 +708,14 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
   if(!Number.isInteger(g.round)||g.round<0||g.round>3&&g.phase!=='rotation'||!Number.isFinite(g.tension)||g.tension<0||g.tension>100||!Array.isArray(g.evaluations)||g.evaluations.length>8||!Array.isArray(g.order))return false;
   if(!['rotation','nominate','final','result'].includes(g.phase)||g.phase==='rotation'&&g.round>4)return false;
   if(['final','result'].includes(g.phase)&&(g.order.length!==3||new Set(g.order).size!==3||g.order.some(i=>!Number.isInteger(i)||i<0||i>4)))return false;
+  if(g.people.some(p=>p.airMemory&&!['repaired','unresolved'].includes(p.airMemory)))return false;
   if(g.finished!==(g.phase==='result')||!g.evaluations.every(e=>object(e)&&g.people.some(p=>p.id===e.id)&&Number.isFinite(e.score)&&e.score>=1&&e.score<=50))return false;
   if(['nominate','envelope','result'].includes(s.screen)&&g.phase!==({nominate:'nominate',envelope:'result',result:'result'})[s.screen])return false;
   if(['arrival','encounter','talk','transition'].includes(s.screen)&&!['rotation','final'].includes(g.phase))return false;
   if(s.screen==='nominate'&&g.evaluations.length!==5||['envelope','result'].includes(s.screen)&&g.evaluations.length!==8)return false;
   if(s.selected&&(!Array.isArray(s.selected)||s.selected.length>3||new Set(s.selected).size!==s.selected.length||s.selected.some(i=>!Number.isInteger(i)||i<0||i>4)))return false;
   if(g.story&&(!object(g.story)||!Array.isArray(g.story.facts)||!object(g.story.heard)||Object.values(g.story.heard).some(x=>!Array.isArray(x))))return false;
-  if(s.screen==='talk'||s.screen==='encounter'){const m=s.meeting;if(!m||!['cards','choices','quick','reaction'].includes(m.mode)||!Number.isFinite(m.remaining)||m.remaining<0||m.remaining>c.duration||!Array.isArray(m.hand)||m.hand.length>4||m.hand.some(t=>!data.topics.includes(t))||!Array.isArray(m.deck)||m.deck.some(t=>!data.topics.includes(t))||!Array.isArray(m.choices)||m.choices.length>4||!m.choices.every(x=>choice(x)&&(!x.followup||node(x.followup)))||m.pendingFollowup&&!node(m.pendingFollowup))return false;if(g.phase==='final'&&g.round>2)return false;}
+  if(s.screen==='talk'||s.screen==='encounter'){const m=s.meeting;if(m?.air&&(!object(m.air)||typeof m.air.active!=='boolean'||!Number.isFinite(m.air.elapsed)||m.air.elapsed<0||m.air.elapsed>=1||!Number.isInteger(m.air.lost)||m.air.lost<0||!Number.isInteger(m.air.wrong)||m.air.wrong<0))return false;if(!m||!['cards','choices','quick','reaction'].includes(m.mode)||!Number.isFinite(m.remaining)||m.remaining<0||m.remaining>c.duration||!Array.isArray(m.hand)||m.hand.length>4||m.hand.some(t=>!data.topics.includes(t))||!Array.isArray(m.deck)||m.deck.some(t=>!data.topics.includes(t))||!Array.isArray(m.choices)||m.choices.length>4||!m.choices.every(x=>choice(x)&&(!x.followup||node(x.followup)))||m.pendingFollowup&&!node(m.pendingFollowup))return false;if(g.phase==='final'&&g.round>2)return false;}
   return true;
  }
  function load(storage,data){try{const s=safeParse(storage,SAVE);return valid(s,data)?s:null;}catch{return null;}}
@@ -570,7 +727,7 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
 </script><script>/* ベールダウンの婚活タイム prototype — no network, no payment, no analytics */
 (()=>{
  'use strict';
- const E=window.VeilEngine,S=window.VeilStory,V=window.VeilProgress,D=window.GAME_DATA,$=s=>document.querySelector(s),root=$('#game'),modal=$('#modal');
+ const E=window.VeilEngine,S=window.VeilStory,V=window.VeilProgress,A=window.VeilAir,Q=window.VeilEpisodes,D=window.GAME_DATA,$=s=>document.querySelector(s),root=$('#game'),modal=$('#modal');
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
  const storage=(()=>{try{return window.localStorage;}catch{return null;}})();
@@ -583,13 +740,13 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
  }
  function top(tag='婚活パーティへようこそ'){
   queueMicrotask(()=>{window.VeilScene.apply(root);checkpoint();});
-  root.dataset.screen=screen;root.dataset.mode=screen==='talk'?(meeting?.mode||''):'';
-  return `<header class="toolbar"><div class="brand">${icon('heart')} <span class="brand-name">ベールダウンの<br>婚活タイム</span> <small>試作版 0.7</small></div><div class="stage-tag">${esc(tag)}</div><nav class="top-actions">${button('sound',sound?'音 ON':'音 OFF',`small-btn ${sound?'sound-on':''}`)}${button('help','遊び方')}${g&&!g.finished?button('pause','一時停止'):''}${screen!=='title'?button('home','タイトル'):''}</nav></header>`;
+  root.dataset.screen=screen;if(screen!=='talk'){root.dataset.air='calm';root.dataset.connection='none';}root.dataset.mode=screen==='talk'?(meeting?.mode||''):'';
+  return `<header class="toolbar"><div class="brand">${icon('heart')} <span class="brand-name">ベールダウンの<br>婚活タイム</span> <small>試作版 0.9</small></div><div class="stage-tag">${esc(tag)}</div><nav class="top-actions">${button('sound',sound?'音 ON':'音 OFF',`small-btn ${sound?'sound-on':''}`)}${button('help','遊び方')}${g&&!g.finished?button('pause','一時停止'):''}${screen!=='title'?button('home','タイトル'):''}</nav></header>`;
  }
- function showTitle(){screen='title';g=null;meeting=null;paused=false;root.dataset.mood='neutral';root.dataset.urgency='normal';root.innerHTML=top()+`<section class="title-screen"><div class="title-box"><span class="sparkle one">✦</span><span class="sparkle two">✧</span><div class="eyebrow">森宮劇文学『ベールダウン』プロモーションゲーム</div><h1 class="new-title" aria-label="ベールダウンの婚活タイム"><span>ベールダウンの</span><strong>婚活タイム</strong></h1><h2>ベルが鳴るまで、あなたと。</h2><div class="heart-line">♡ ♡ ♡ ♡ ♡</div><div class="title-controls">${V.load(storage,D)?button('resume',V.load(storage,D).screen==='result'?'前回の結果':'続きから','primary pink'):''}${button('registration',V.load(storage,D)?'新しく参加する':'会場へ向かう','primary pink')}${button('memories','思い出')}</div><p class="title-note">このゲームは、森宮劇文学『ベールダウン』（公演日程・劇場名は後日掲載）の<br>プロモーションのためにつくられたフィクションです。<br>無料で遊べます。このゲームの結果は、実際の婚活に役立つことは一切ありません。</p></div></section><footer class="title-foot">Web試作版・スマートフォン横画面対応　／　会話と数値は調整中</footer>`;}
+ function showTitle(){screen='title';g=null;meeting=null;paused=false;root.dataset.air='calm';root.dataset.mood='neutral';root.dataset.urgency='normal';root.innerHTML=top()+`<section class="title-screen"><div class="title-box"><span class="sparkle one">✦</span><span class="sparkle two">✧</span><div class="eyebrow">森宮劇文学『ベールダウン』プロモーションゲーム</div><h1 class="new-title" aria-label="ベールダウンの婚活タイム"><span>ベールダウンの</span><strong>婚活タイム</strong></h1><h2>ベルが鳴るまで、あなたと。</h2><div class="heart-line">♡ ♡ ♡ ♡ ♡</div><div class="title-controls">${V.load(storage,D)?button('resume',V.load(storage,D).screen==='result'?'前回の結果':'続きから','primary pink'):''}${button('registration',V.load(storage,D)?'新しく参加する':'会場へ向かう','primary pink')}${button('memories','思い出')}</div><p class="title-note">このゲームは、森宮劇文学『ベールダウン』（公演日程・劇場名は後日掲載）の<br>プロモーションのためにつくられたフィクションです。<br>無料で遊べます。このゲームの結果は、実際の婚活に役立つことは一切ありません。</p></div></section><footer class="title-foot">Web試作版・スマートフォン横画面対応　／　会話と数値は調整中</footer>`;}
  function registration(){
   const profileScroll=$('.profile-editor')?.scrollTop||0;
-  screen='registration';root.dataset.mood='neutral';root.dataset.urgency='normal';
+  screen='registration';root.dataset.air='calm';root.dataset.mood='neutral';root.dataset.urgency='normal';
   root.innerHTML=top('ホテルロビー・受付')+`<div class="lobby-scene"></div><div class="lobby-sign"><p>本日のご案内</p><h2>婚活<br>パーティー</h2><p>受付はこちら</p>✧</div><div class="clerk">${portrait(D.people.find(p=>p.id==='p09'),'')}</div><div class="counter"></div><form class="registration window" id="entry"><h2>エントリーシート</h2><p class="registration-mobile-note">ゲーム用の設定です。実際の個人情報や支払いは不要です。</p><div class="entry-fields"><label>お名前 <input id="nickname" maxlength="12" autocomplete="off" value="${esc(config.name)}" aria-label="お名前"></label><label>会話時間 <select id="duration"><option value="150" ${config.duration===150?'selected':''}>2分30秒</option><option value="120" ${config.duration===120?'selected':''}>2分</option><option value="180" ${config.duration===180?'selected':''}>3分</option><option value="30" ${config.duration===30?'selected':''}>お試し30秒</option></select></label></div><div class="label">参加する会・登録料として納める品</div><div class="difficulty">${E.levels.map((l,i)=>`<button type="button" data-action="level" data-value="${i}" class="${config.level===i?'selected':''}" aria-pressed="${config.level===i}"><small>${['気軽におしゃべり','少し背伸び','ハイスペック'][i]}</small><b>${l.fee}</b><small>${['やさしい','ふつう','むずかしい'][i]}</small></button>`).join('')}</div><div class="profile-editor" aria-label="プロフィール設定。上下にスクロールできます"><span>プロフィール</span><span class="label">正直</span><span class="label">ちょっと盛る</span><span class="label">かなり盛る</span>${fields.map(f=>`<span>${f}</span>${[0,1,2].map(v=>`<button type="button" data-action="profile" data-field="${f}" data-value="${v}" class="${config.profile[f]===v?'selected':''}" aria-pressed="${config.profile[f]===v}">${['そのまま','少しよく見せる','ぐっとよく見せる'][v]}</button>`).join('')}`).join('')}</div><div class="registration-foot"><p>盛ると第一印象は上がります。<br>深く聞かれると、つじつまに注意。</p><button type="submit" class="primary pink">登録料を納めて入場</button></div></form>${dialogueHTML('受付','いらっしゃいませ。参加する会を選んで、プロフィールをご記入ください。<br><small>本名や実際の年収などを入力する必要はありません。</small>','受付で登録する場面です。実際の支払いはありません。')}`;
   $('.profile-editor').scrollTop=profileScroll;
   $('#entry').addEventListener('submit',e=>{e.preventDefault();saveEntry();g=E.createGame(D,config);preparation=null;showArrival(0);});
@@ -597,7 +754,7 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
  function saveEntry(){config.name=$('#nickname')?.value.trim()||'あなた';config.duration=Number($('#duration')?.value)||150;}
  function dialogueHTML(speaker,text,foot='',actions=''){return `<section class="dialogue window" aria-label="会話"><div class="speaker">${esc(speaker)}</div><div class="speech" aria-live="polite">${text}</div><div class="dialogue-bottom"><span>${foot}</span><div class="dialogue-actions">${actions}</div></div></section>`;}
  function showArrival(step){
-  if(!g)return;arrivalStep=step;screen='arrival';meeting=null;root.dataset.mood='neutral';root.dataset.urgency='normal';
+  if(!g)return;arrivalStep=step;screen='arrival';meeting=null;root.dataset.air='calm';root.dataset.mood='neutral';root.dataset.urgency='normal';
   const reception=window.VeilArrival.receptions[config.level];
   const skip=button('arrivalSkip','入場演出をスキップ','small-btn arrival-skip');
   if(step===0){root.innerHTML=top('受付が済みました')+`<div class="lobby-scene"></div><div class="clerk arrival-clerk">${portrait({id:'clerk',name:'受付係'},'')}</div><section class="entry-ticket"><span>WELCOME</span><h2>${esc(E.levels[config.level].name)}の会</h2><p>${esc(config.name)} 様</p><div class="ticket-rule"></div><b>5人と出会う、小さな時間。</b><p>お席の準備ができました。</p>${skip}</section>${dialogueHTML('受付',esc(reception.line),'ここから、今日の出会いが始まります。',button('arrivalNext','会場へ進む','primary pink'))}`;return;}
@@ -606,16 +763,16 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
   root.innerHTML=top('席について、ひと息')+`<div class="arrival-room"></div>${step===2?'<div class="opening-doors" aria-hidden="true"><div class="door left"></div><div class="door right"></div></div>':''}<div class="empty-chair" aria-hidden="true"></div><div class="table arrival-table"><span class="glass left">🥂</span><span class="glass right">🥂</span><span class="table-name">${esc(config.name)}</span></div><section class="arrival-heading"><span class="eyebrow">あなたの席は、こちらです</span><h2>どんな人と、話すんだろう。</h2><p>最初のベルが鳴るまで、あと少し。</p></section>${step===2?`<div class="preparation-choices">${window.VeilArrival.preparations.map((p,i)=>`<button class="choice" data-action="prepare" data-index="${i}">${esc(p.label)}</button>`).join('')}</div>`:''}${dialogueHTML(config.name,esc(thought),step===2?'まずは、自分のペースで。':'司会「それでは、お相手の方をお迎えください」',step===2?skip:button('arrivalSkip','お相手を迎える','primary pink'))}`;
  }
  function showEncounter(){
-  screen='encounter';root.dataset.mood='neutral';root.dataset.urgency='normal';const p=E.person(g);
+  screen='encounter';root.dataset.air='calm';root.dataset.mood='neutral';root.dataset.urgency='normal';const p=E.person(g);
   root.innerHTML=top(g.phase==='final'?'もう一度、あなたと':'新しい出会い')+`<div class="encounter-spotlight"></div><div class="encounter-tag"><span>${window.VeilArrival.encounterLabel(g.phase,g.round)}</span><h2>${esc(p.name)}</h2><p>${esc(p.job)}</p></div><div class="portrait entering">${portrait(p,'')}</div><div class="table"><div class="table-flower">💐</div><span class="glass left">🥂</span><span class="glass right">🥂</span><span class="table-name">${esc(p.name)}</span></div>${dialogueHTML(p.name,esc(meeting.text),'ご挨拶のあいだ、持ち時間はまだ始まりません。',button('meetReady','会話を始める','primary pink'))}`;tone('bell');
  }
  function showResultEnvelope(){
   screen='envelope';root.dataset.urgency='normal';root.dataset.mood='shy';root.innerHTML=top('最後のベルが鳴りました')+`<section class="envelope-scene"><p class="eyebrow">話した言葉は、届いたでしょうか。</p><h2>今日の出会いの、その先へ。</h2><div class="result-envelope" aria-hidden="true"><span>♡</span></div><p>スタッフが、一通の封筒を差し出した。</p>${button('openResult','封筒を開く','primary pink')}</section>`;
  }
  function beginMeeting(){
-  screen='talk';paused=false;const p=E.person(g);const authored=p.nodes.map(n=>n.topic).filter(t=>D.topics.includes(t));
+  screen='talk';paused=false;const p=E.person(g);const authored=[...new Set([...p.nodes.map(n=>n.topic),Q.profile(p,config.level)[0]])].filter(t=>D.topics.includes(t));
   const rest=E.shuffle(D.topics.filter(t=>!authored.includes(t)));const pool=[...E.shuffle(authored),...rest];
-  meeting={remaining:config.duration,mode:'cards',text:g.phase==='final'?S.greeting(g,p):p.intro,speaker:p.name,hand:pool.splice(0,4),deck:pool,used:[],selected:null,choices:[],feedback:null,expression:'neutral',breaths:2,admitted:false,actions:0,profileAsked:false,appealed:false,streak:0,boldArmed:false,boldUsed:false,roomMood:'neutral',replyEcho:'',dramaNote:'',quickUsed:false,quickAt:config.duration*(.7+Math.random()*.12)};S.init(g);V.remember(storage,p,'greeting-'+config.level+'-'+g.phase+'-'+meeting.text,'ご挨拶',meeting.text);showEncounter();
+  meeting={remaining:config.duration,mode:'cards',text:g.phase==='final'?(A.greeting(p)||Q.greeting(g,p)||S.greeting(g,p)):p.intro,speaker:p.name,hand:pool.splice(0,4),deck:pool,used:[],selected:null,choices:[],feedback:null,expression:'neutral',breaths:2,admitted:false,actions:0,profileAsked:false,appealed:false,streak:0,boldArmed:false,boldUsed:false,roomMood:'neutral',replyEcho:'',dramaNote:'',quickUsed:false,quickAt:config.duration*(.7+Math.random()*.12)};S.init(g);V.remember(storage,p,'greeting-'+config.level+'-'+g.phase+'-'+meeting.text,'ご挨拶',meeting.text);showEncounter();
  }
  function clockBarHTML(){const pct=Math.max(0,meeting.remaining/config.duration*100);return `<div class="countdown-track" role="progressbar" aria-label="会話の残り時間" aria-valuemin="0" aria-valuemax="${config.duration}" aria-valuenow="${Math.ceil(meeting.remaining)}"><i id="time-fill" style="width:${pct}%"></i></div><p class="clock-caption" id="clock-caption">${meeting.remaining<=20?'最後に、何を伝えよう。':meeting.remaining<=config.duration*.35?'ベルまで、あと少し。':'この時間を、ふたりで。'}</p>`;}
  function boldHTML(){
@@ -642,21 +799,24 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
   if(meeting.mode==='quick'){root.querySelectorAll('#quick-seconds,[data-quick-seconds]').forEach(e=>e.textContent=Math.ceil(meeting.quickRemaining));root.querySelectorAll('#quick-fill,[data-quick-fill]').forEach(e=>e.style.width=Math.max(0,meeting.quickRemaining/meeting.quickDuration*100)+'%');}
  }
  function quickQuestion(){
-  if(!meeting||meeting.quickUsed||meeting.mode!=='cards'||meeting.remaining>meeting.quickAt||meeting.remaining<15)return;
-  const p=E.person(g),node=S.quick(g,p);
+  if(!meeting||meeting.air?.active||meeting.quickUsed||meeting.mode!=='cards'||meeting.remaining>meeting.quickAt||meeting.remaining<15)return;
+  const p=E.person(g),node=Q.quick(g,p)||S.quick(g,p);
   meeting.quickUsed=true;meeting.mode='quick';meeting.quickDuration=[8,7,6][config.level];meeting.quickRemaining=meeting.quickDuration;meeting.selected=node.topic;meeting.topicIndex=meeting.hand.indexOf(node.topic);if(meeting.topicIndex<0)meeting.topicIndex=null;
   S.present(g,p,node);meeting.currentNode=node;meeting.choices=E.shuffle(node.choices.map(c=>({...c})));meeting.text=node.prompt;meeting.speaker=p.name;meeting.expression='neutral';meeting.boldArmed=false;meeting.feedback=null;meeting.roomMood='surprise';renderTalk();tone('bell');
  }
  function renderTalk(){
-  root.dataset.mood=meeting.roomMood;updateClockUI();
+  root.dataset.mood=meeting.roomMood;root.dataset.connection=meeting.mode==='reaction'&&meeting.connectionBeat?'close':'none';updateClockUI();
+  root.dataset.air=meeting.air?.active?'active':'calm';
   const p=E.person(g),isFinal=g.phase==='final',count=isFinal?3:5,arriving=!meeting.portraitShown;meeting.portraitShown=true;
-  root.innerHTML=top(`${E.levels[config.level].name}の会　／　${isFinal?'指名トーク':'ローテーション'}`)+`<aside class="left-panel window"><h2 class="panel-title">${isFinal?'LAST TALK':'ROTATION'}</h2><div class="round-label">${g.round+1}人目 <span class="label">/ ${count}人</span></div><div class="dots">${Array.from({length:count},(_,i)=>`<span class="${i<g.round?'done':i===g.round?'current':''}"></span>`).join('')}</div><div class="timer" id="timer">${icon('clock')}<span>${formatTime(meeting.remaining)}</span></div>${clockBarHTML()}<hr class="divider"><div class="label">この人の好感度</div><div class="score">${icon('heart')}<span id="score">${(p.score/10).toFixed(1)}</span><span class="label">/ 5.0</span></div><div class="tension-row"><span>あなたの緊張</span><b id="tension">${g.tension}</b></div><div class="meter"><i id="tension-meter" style="width:${g.tension}%"></i></div><div class="tension-help" id="tension-help">${tensionText()}</div><hr class="divider"><div class="profile-card"><div class="label">PROFILE CARD</div><h3 class="profile-name">${esc(p.name)}</h3><div class="profile-job">${esc(p.job)}</div></div><hr class="divider"><div class="atmosphere"><span>ふたりの空気</span><div class="rapport-lights" aria-hidden="true">${[0,1,2].map(i=>`<i class="${meeting.streak>i?'lit':''}"></i>`).join('')}</div><b>${window.VeilDrama.atmosphere(meeting.streak,meeting.roomMood)}</b></div>${mobileDecisionHTML()}<div class="total">評価済み ${g.evaluations.length} / 8回</div></aside><div class="portrait ${meeting.expression} ${arriving?'entering':''}">${portrait(p,'')}${meeting.expression!=='neutral'?`<span class="expression">${meeting.expression==='happy'?'♡':'…'}</span>`:''}</div><div class="table"><div class="table-flower">💐</div><span class="glass left">🥂</span><span class="glass right">🥂</span><span class="table-name">${esc(p.name)}</span></div><aside class="right-panel window"><h2 class="panel-title">会話カード</h2><p class="card-hint">話題を選んで話しかけよう。<br>使ったカードは補充されます。</p><div class="cards">${meeting.hand.map((t,i)=>`<button type="button" class="topic-card ${meeting.selected===t?'selected':''}" data-action="topic" data-index="${i}" ${meeting.mode!=='cards'?'disabled':''}>${icon('card')}<span>${esc(t)}<small>TALK CARD</small></span></button>`).join('')}${meeting.hand.length===0?'<p class="cards-empty">話題をひと通り話しました。<br>一息ついたり、会話を終えたりできます。</p>':''}</div></aside>${['choices','quick'].includes(meeting.mode)?`<div class="choices ${meeting.mode==='quick'?'quick-choices':''}" aria-label="返答を選ぶ">${boldHTML()}${meeting.choices.map((c,i)=>`<button class="choice ${c.hesitant?'hesitant':''}" type="button" data-action="choice" data-index="${i}">${esc(meeting.boldArmed&&c.boldText?c.boldText:c.text)}</button>`).join('')}</div>`:''}${dialogueHTML(meeting.speaker,esc(meeting.text),meeting.mode==='cards'?'右の会話カードを選んでください。':['choices','quick'].includes(meeting.mode)?(meeting.mode==='quick'?'相手からの質問です。短い時間で返してみよう。':'返答を選んでください。'):'相手の反応を見て、次の会話へ。',meeting.mode==='reaction'?button('continue','会話を続ける'):button('breathe',`深呼吸（${meeting.breaths}）`,'small-btn',meeting.breaths<=0||meeting.remaining<=10||meeting.mode!=='cards'?'disabled':'')+button('admit','緊張を伝える','small-btn',meeting.admitted||meeting.mode!=='cards'?'disabled':'')+(isFinal?button('appeal','アピール','small-btn pink',meeting.appealed||meeting.mode!=='cards'?'disabled':''):'')+button('finish','会話を終える','small-btn finish'))}${visualHTML()}${meeting.feedback?`<div class="feedback ${meeting.feedback.delta<0?'bad':meeting.feedback.delta===0?'flat':''}">${meeting.feedback.delta>0?'♥':meeting.feedback.delta===0?'·':'♡'} ${meeting.feedback.delta>0?'+':''}${(meeting.feedback.delta/10).toFixed(1)}</div>`:''}`;
+  root.innerHTML=top(`${E.levels[config.level].name}の会　／　${isFinal?'指名トーク':'ローテーション'}`)+`<aside class="left-panel window"><h2 class="panel-title">${isFinal?'LAST TALK':'ROTATION'}</h2><div class="round-label">${g.round+1}人目 <span class="label">/ ${count}人</span></div><div class="dots">${Array.from({length:count},(_,i)=>`<span class="${i<g.round?'done':i===g.round?'current':''}"></span>`).join('')}</div><div class="timer" id="timer">${icon('clock')}<span>${formatTime(meeting.remaining)}</span></div>${clockBarHTML()}<hr class="divider"><div class="label">この人の好感度</div><div class="score">${icon('heart')}<span id="score">${(p.score/10).toFixed(1)}</span><span class="label">/ 5.0</span></div><div class="tension-row"><span>あなたの緊張</span><b id="tension">${g.tension}</b></div><div class="meter"><i id="tension-meter" style="width:${g.tension}%"></i></div><div class="tension-help" id="tension-help">${tensionText()}</div><hr class="divider"><div class="profile-card"><div class="label">PROFILE CARD</div><h3 class="profile-name">${esc(p.name)}</h3><div class="profile-job">${esc(p.job)}</div></div><hr class="divider"><div class="atmosphere"><span>ふたりの空気</span><div class="rapport-lights" aria-hidden="true">${[0,1,2].map(i=>`<i class="${meeting.streak>i?'lit':''}"></i>`).join('')}</div><b>${window.VeilDrama.atmosphere(meeting.streak,meeting.roomMood)}</b></div>${mobileDecisionHTML()}<div class="total">評価済み ${g.evaluations.length} / 8回</div></aside><div class="portrait ${meeting.expression} ${arriving?'entering':''}">${portrait(p,'')}${meeting.expression!=='neutral'?`<span class="expression">${meeting.expression==='happy'?'♡':'…'}</span>`:''}</div><div class="table"><div class="table-flower">💐</div><span class="glass left">🥂</span><span class="glass right">🥂</span><span class="table-name">${esc(p.name)}</span></div><aside class="right-panel window"><h2 class="panel-title">会話カード</h2><p class="card-hint">話題を選んで話しかけよう。<br>使ったカードは補充されます。</p><div class="cards">${meeting.hand.map((t,i)=>`<button type="button" class="topic-card ${meeting.selected===t?'selected':''}" data-action="topic" data-index="${i}" ${meeting.mode!=='cards'?'disabled':''}>${icon('card')}<span>${esc(t)}<small>TALK CARD</small></span></button>`).join('')}${meeting.hand.length===0?'<p class="cards-empty">話題をひと通り話しました。<br>一息ついたり、会話を終えたりできます。</p>':''}</div></aside>${['choices','quick'].includes(meeting.mode)?`<div class="choices ${meeting.mode==='quick'?'quick-choices':''}" aria-label="返答を選ぶ">${boldHTML()}${meeting.choices.map((c,i)=>`<button class="choice ${c.hesitant?'hesitant':''}" type="button" data-action="choice" data-index="${i}">${esc(meeting.boldArmed&&c.boldText?c.boldText:c.text)}</button>`).join('')}</div>`:''}${dialogueHTML(meeting.speaker,esc(meeting.text),meeting.mode==='cards'?'右の会話カードを選んでください。':['choices','quick'].includes(meeting.mode)?(meeting.mode==='quick'?'相手からの質問です。短い時間で返してみよう。':'返答を選んでください。'):'相手の反応を見て、次の会話へ。',meeting.air?.active?'':meeting.mode==='reaction'?button('continue','会話を続ける'):button('breathe',`深呼吸（${meeting.breaths}）`,'small-btn',meeting.breaths<=0||meeting.remaining<=10||meeting.mode!=='cards'?'disabled':'')+button('admit','緊張を伝える','small-btn',meeting.admitted||meeting.mode!=='cards'?'disabled':'')+(isFinal?button('appeal','アピール','small-btn pink',meeting.appealed||meeting.mode!=='cards'?'disabled':''):'')+button('finish','この会話を締めくくる','small-btn finish'))}${visualHTML()}${meeting.feedback?`<div class="feedback ${meeting.feedback.delta<0?'bad':meeting.feedback.delta===0?'flat':''}">${meeting.feedback.delta>0?'♥':meeting.feedback.delta===0?'·':'♡'} ${meeting.feedback.delta>0?'+':''}${(meeting.feedback.delta/10).toFixed(1)}</div>`:''}`;
  }
+ function airControls(){const p=E.person(g),cfg=A.profiles[p.id];return `<div class="air-controls" role="group" aria-label="その場で反応する"><span class="air-warning">話がかみ合っていない · 毎秒 ♥ −0.1 <b id="air-lost">−${(meeting.air.lost/10).toFixed(1)}</b></span>${button('airRepair',esc(cfg.repair),'small-btn')}${button('airWrong','笑って、うなずく','small-btn')}${button('airFinish','受け止めて締めくくる','small-btn')}</div>`;}
+ function airAction(action){if(screen!=='talk'||!meeting?.air?.active)return;const p=E.person(g),cfg=A.profiles[p.id];const response=A.respond(meeting,p,action==='airFinish'?'finish':action);if(!response.done){meeting.text=response.text;meeting.expression='confused';renderTalk();return;}A.repair(meeting,p);meeting.text=cfg.reply;meeting.speaker=p.name;meeting.expression='neutral';meeting.roomMood='neutral';meeting.mode='reaction';meeting.feedback=null;meeting.pendingFollowup=null;p.history.push({topic:meeting.selected||'会話の引き際',choice:cfg.repair,reply:cfg.reply,delta:0,affect:0});V.remember(storage,p,config.level+'|air-repair|'+g.phase,'会話を立て直す',cfg.repair+'\n'+cfg.reply);if(action==='airFinish'){finishMeeting(true);return;}renderTalk();}
  function tensionText(){return g.tension>=85?'頭が真っ白。まず一息つこう。':g.tension>=65?'返答がぎこちなくなりそう。':g.tension>=40?'少し緊張。焦らず話そう。':'落ち着いて話せています。';}
  const formatTime=s=>{const n=Math.ceil(Math.max(0,s));return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;};
  function chooseTopic(i){
   if(meeting.mode!=='cards')return;const p=E.person(g),t=meeting.hand[i];if(!t)return;
-  meeting.selected=t;meeting.topicIndex=i;const node=S.node(g,p,t)||S.wrap(p,g,E.conversation(D,p,t));S.present(g,p,node);meeting.currentNode=node;
+  meeting.selected=t;meeting.topicIndex=i;const node=A.decorate(p,Q.node(g,p,t)||S.node(g,p,t)||S.wrap(p,g,E.conversation(D,p,t)));S.present(g,p,node);meeting.currentNode=node;
   meeting.text=node.prompt;meeting.speaker=p.name;meeting.mode='choices';meeting.expression='neutral';meeting.feedback=null;
   meeting.choices=E.shuffle(node.choices.map(c=>({...c})));
   if(g.tension>=65){const idx=meeting.choices.findIndex(c=>c.delta>0);if(idx>=0){const c=meeting.choices[idx];c.text=g.tension>=85?'えっと……すみません、何を言おうとしたか忘れました。':'そうですね、あの……うまく言えないんですけど。';c.reply=g.tension>=85?'大丈夫です。少し落ち着いてから、話しましょう。':'焦らなくても、大丈夫ですよ。';c.delta=g.tension>=85?-1:0;c.hesitant=true;delete c.remember;delete c.learn;delete c.disclose;delete c.followup;delete c.boldText;delete c.boldReply;}}
@@ -668,9 +828,11 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
   if(meeting.boldArmed&&!quick&&!c.noBold)meeting.boldUsed=true;
   let r=E.applyChoice(g,drama.choice,meeting.selected);meeting.actions++;
   g.tension=E.clamp(g.tension+drama.extraTension,0,100);r.tension=g.tension;meeting.dramaNote=drama.note;meeting.replyEcho=c.text;meeting.boldArmed=false;
-  S.commit(g,E.person(g),c);meeting.pendingFollowup=c.followup?S.wrap(E.person(g),g,c.followup):null;V.remember(storage,E.person(g),config.level+'|'+(c.sceneKey||meeting.selected)+'|'+(c.id||c.text),c.recordTitle||meeting.selected,'あなた：'+c.text+'\n'+E.person(g).name+'：'+c.reply);
+  S.commit(g,E.person(g),c);const connection=Q.commit(g,E.person(g),c);if(connection)meeting.dramaNote=connection;meeting.connectionBeat=!!connection;meeting.pendingFollowup=c.followup?S.wrap(E.person(g),g,c.followup):null;V.remember(storage,E.person(g),config.level+'|'+(c.sceneKey||meeting.selected)+'|'+(c.id||c.text),c.recordTitle||meeting.selected,'あなた：'+c.text+'\n'+E.person(g).name+'：'+c.reply);
+  if(c.airStart)A.start(meeting,E.person(g));
   meeting.feedback=r;meeting.text=c.reply;meeting.speaker=E.person(g).name;meeting.expression=c.timedOut?'confused':c.expression||window.VeilExpressions.reaction({delta:r.affect,topic:meeting.selected,hesitant:c.hesitant,personId:E.person(g).id,reply:c.reply});meeting.mode='reaction';
   meeting.streak=r.affect>0?meeting.streak+1:0;meeting.roomMood=window.VeilDrama.mood({delta:r.affect,expression:meeting.expression,tension:g.tension,streak:meeting.streak,kind:c.timedOut?'missed':drama.kind});
+  if(connection){V.remember(storage,E.person(g),'personality-'+config.level,'話してわかった一面',Q.profile(E.person(g),config.level)[1]);meeting.roomMood='warm';meeting.expression='happy';}
   if(meeting.topicIndex!==null&&meeting.topicIndex!==undefined){meeting.used.push(meeting.selected);meeting.hand.splice(meeting.topicIndex,1);if(meeting.deck.length)meeting.hand.push(meeting.deck.shift());}
   meeting.topicIndex=null;tone(r.delta>=1?'good':r.delta<0?'bad':'click');renderTalk();
  }
@@ -696,28 +858,29 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
   const appealReply=hesitant?'伝えてくれてありがとうございます。焦らず、少しずつ話していけるといいですね。':remembersTopic?'さっきのお話、覚えていてくれたんですね。私も、またお話ししてみたいです。':hasConnection?'私も、今日のお話は楽しかったです。また、ゆっくり話せたらいいですね。':'ありがとうございます。もう少し、お互いのことを知っていけたらと思います。';
   meeting.choices=E.shuffle([{text:hesitant?'あの……また、話せたら……。':appealText,reply:appealReply,delta:hasConnection?(g.tension<45?5:2):1},{text:'もっとお互いを知ってから、考えていきたいです。',reply:'そうですね。今日だけではわからないことも、ありますから。',delta:2},{text:'もう決まりですよね。自分を選んでください。',reply:'気持ちは、自分で決めたいです。',delta:-5}]);renderTalk();
  }
- function finishMeeting(){
+ function finishMeeting(early=false){
   if(screen!=='talk'||!meeting)return;
   const p=E.person(g),outcome=E.endMeeting(g);meeting=null;tone('bell');
   if(outcome==='nominate'){screen='nominate';selected=[];nomination();return;}
   if(outcome==='result'){showResultEnvelope();return;}
-  renderTransition(p);
+  renderTransition(p,early);
  }
- function renderTransition(p){screen='transition';root.innerHTML=top('次のお相手との会話へ')+`<div class="title-screen"><div class="title-box"><div class="eyebrow">TIME UP</div><h2>ベルが鳴りました。次のお相手へ。</h2><p style="font-size:1.4cqw">${esc(p.name)}さんとの会話終了　♥ ${(p.score/10).toFixed(1)}</p><p class="title-note">緊張 ${g.tension} は、そのまま次の会話へ持ち越します。</p><br>${button('next','次のお相手へ','primary pink')}</div></div>`;
+ function renderTransition(p,early=false){screen='transition';root.innerHTML=top('次のお相手との会話へ')+`<div class="title-screen"><div class="title-box"><div class="eyebrow">${early?'TALK FINISHED':'TIME UP'}</div><h2>${early?'会話を締めくくりました。':'ベルが鳴りました。次のお相手へ。'}</h2><p style="font-size:1.4cqw">${esc(p.name)}さんとの会話終了　♥ ${(p.score/10).toFixed(1)}</p><p class="title-note">緊張 ${g.tension} は、そのまま次の会話へ持ち越します。</p><br>${button('next','次のお相手へ','primary pink')}</div></div>`;
  }
  function nomination(){
-  screen='nominate';root.dataset.mood='neutral';root.dataset.urgency='normal';
-  root.innerHTML=top('3人を指名・順番を選ぶ')+`<section class="nomination window"><h2>もう一度、誰と話す？</h2><p>5人から3人を選んでください。クリックした順に話します。選んだ人をもう一度押すと取り消せます。<br>緊張は持ち越します。本命の前に気持ちを整えるか、早めに伝えるか。順番だけのボーナスはありません。</p><div class="people-grid">${g.people.map((p,i)=>`<button type="button" class="person-card ${selected.includes(i)?'selected':''}" data-action="nominate" data-index="${i}" aria-pressed="${selected.includes(i)}">${portrait(p)}${selected.includes(i)?`<span class="order-badge">${selected.indexOf(i)+1}</span>`:''}<h3>${esc(p.name)}</h3><p>${esc(p.job)}</p><strong>♥ ${(p.score/10).toFixed(1)}</strong></button>`).join('')}</div><div class="order-controls"><span class="order-text">${selected.length?selected.map((i,n)=>`${n+1}. ${g.people[i].name}`).join('　／　'):'話す順番を選んでください。'}</span>${button('resetOrder','選び直す')}${button('startFinal','この順番で話す','primary pink',selected.length!==3?'disabled':'')}</div></section>`;
+  screen='nominate';root.dataset.air='calm';root.dataset.mood='neutral';root.dataset.urgency='normal';
+  root.innerHTML=top('3人を指名・順番を選ぶ')+`<section class="nomination window"><h2>もう一度、誰と話す？</h2><p>5人から3人を選んでください。クリックした順に話します。選んだ人をもう一度押すと取り消せます。<br>緊張は持ち越します。本命の前に気持ちを整えるか、早めに伝えるか。順番だけのボーナスはありません。</p><div class="people-grid">${g.people.map((p,i)=>`<button type="button" class="person-card ${selected.includes(i)?'selected':''}" data-action="nominate" data-index="${i}" aria-pressed="${selected.includes(i)}">${portrait(p)}${selected.includes(i)?`<span class="order-badge">${selected.indexOf(i)+1}</span>`:''}<h3>${esc(p.name)}</h3><p>${esc(p.job)}</p><p class="nominee-thread">${esc(Q.hint(g,p))}</p><strong>♥ ${(p.score/10).toFixed(1)}</strong></button>`).join('')}</div><div class="order-controls"><span class="order-text">${selected.length?selected.map((i,n)=>`${n+1}. ${g.people[i].name}`).join('　／　'):'話す順番を選んでください。'}</span>${button('resetOrder','選び直す')}${button('startFinal','この順番で話す','primary pink',selected.length!==3?'disabled':'')}</div></section>`;
  }
  function trivia(){let seen=[];try{seen=JSON.parse(localStorage.getItem('veil-trivia')||'[]');if(!Array.isArray(seen))seen=[];}catch{}const pool=D.trivia.map((_,i)=>i).filter(i=>!seen.includes(i));const pick=E.shuffle(pool.length?pool:D.trivia.map((_,i)=>i))[0];try{localStorage.setItem('veil-trivia',JSON.stringify([...new Set([...seen,pick])]));}catch{}return D.trivia[pick];}
  function showResults(){
   screen='result';const r=E.result(g),m=r.match;root.dataset.mood=m?'warm':'neutral';resultTrivia ||=trivia();
-  const mori=m?.name==='森宮ちとせ';if(m)V.remember(storage,m,'ending-'+config.level,'今回の締め',mori?'実は、取材というか、執筆のために勉強しに来ていたんです。ここだけのひみつにしてくださいね。あ、これ次やる舞台です。':S.ending(g,m));
-  root.innerHTML=top('パーティー終了・結果発表')+`<section class="results window"><h2>今日の出会い、いかがでしたか？</h2><div class="result-layout"><div><div class="label">全8回の平均評価</div><div class="average">${r.average.toFixed(2)} <small>/ 5.00</small></div>${r.exact415?'<p class="result-match">✧ 平均評価 4.15！ 特別な数字に出会いました。</p>':''}<div class="result-match">${m?(mori?'森宮ちとせさんから、お話があるようです。':`${esc(m.name)}さんとマッチング！`):'今回はマッチング不成立。'}</div>${m&&!mori?`<div class="partner-closing">「${esc(S.ending(g,m))}」</div>`:''}<div class="evaluation-list">${g.evaluations.map((e,i)=>`<div class="eval"><span>${i<5?'ローテーション '+(i+1):'指名トーク '+(i-4)}　${esc(g.people.find(p=>p.id===e.id).name)}</span><b>♥ ${(e.score/10).toFixed(1)}</b></div>`).join('')}</div><p style="font-size:.9cqw;color:#bdccee">指名した3人の最終好感度から判定。<br>この会の成立ライン：♥ ${(E.levels[config.level].threshold/10).toFixed(1)} ／ 終了時の緊張：${g.tension}</p></div><div>${mori?'<div class="trivia-box"><h3>森宮ちとせ</h3>「実は、取材というか、執筆のために勉強しに来ていたんです」<br>「ここだけのひみつにしてくださいね」<br>「あ、これ次やる舞台です」</div>':`<div class="trivia-box"><h3>ベールダウンのプチ情報</h3>${esc(resultTrivia)}</div>`}<div class="flyer"><p>森宮劇文学</p><h3>ベールダウン</h3><p>2027年1月末 公演予定<br>公演日程・劇場名は後日掲載</p><p>本当の物語は、劇場で。</p></div>${mori?`<p style="font-size:.9cqw;line-height:1.8">プチ情報：${esc(resultTrivia)}</p>`:''}<div class="result-actions">${button('replay','もう一度遊ぶ','primary pink')}${button('copy','結果をコピー')}</div><p id="copy-status" aria-live="polite" style="font-size:.9cqw"></p></div></div></section>`;tone(m?'good':'bell');
+  const recollections=g.order.map(i=>g.people[i]).filter(p=>Q.memory(p)).map(p=>{const line=Q.ending(g,p,m?.id===p.id);if(!line)return '';V.remember(storage,p,'episode-ending-'+config.level+'-'+(m?.id===p.id?'match':'parting'),'今日の会話の余韻',line);return `<div class="episode-closing"><b>${esc(p.name)}</b><p>「${esc(line)}」</p></div>`;}).join('');
+  const mori=m?.name==='森宮ちとせ';if(m)V.remember(storage,m,'ending-'+config.level,'今回の締め',mori?'実は、取材というか、執筆のために勉強しに来ていたんです。ここだけのひみつにしてくださいね。あ、これ次やる舞台です。':(Q.ending(g,m,true)||S.ending(g,m)));
+  root.innerHTML=top('パーティー終了・結果発表')+`<section class="results window"><h2>今日の出会い、いかがでしたか？</h2><div class="result-layout"><div><div class="label">全8回の平均評価</div><div class="average">${r.average.toFixed(2)} <small>/ 5.00</small></div>${r.exact415?'<p class="result-match">✧ 平均評価 4.15！ 特別な数字に出会いました。</p>':''}<div class="result-match">${m?(mori?'森宮ちとせさんから、お話があるようです。':`${esc(m.name)}さんとマッチング！`):'今回はマッチング不成立。'}</div>${m&&!mori?`<div class="partner-closing">「${esc((Q.ending(g,m,true)||S.ending(g,m)))}」</div>`:''}${recollections?`<details class="episode-recollections"><summary>今日の会話を振り返る</summary>${recollections}</details>`:''}<div class="evaluation-list">${g.evaluations.map((e,i)=>`<div class="eval"><span>${i<5?'ローテーション '+(i+1):'指名トーク '+(i-4)}　${esc(g.people.find(p=>p.id===e.id).name)}</span><b>♥ ${(e.score/10).toFixed(1)}</b></div>`).join('')}</div><p style="font-size:.9cqw;color:#bdccee">指名した3人の最終好感度から判定。<br>この会の成立ライン：♥ ${(E.levels[config.level].threshold/10).toFixed(1)} ／ 終了時の緊張：${g.tension}</p></div><div>${mori?'<div class="trivia-box"><h3>森宮ちとせ</h3>「実は、取材というか、執筆のために勉強しに来ていたんです」<br>「ここだけのひみつにしてくださいね」<br>「あ、これ次やる舞台です」</div>':`<div class="trivia-box"><h3>ベールダウンのプチ情報</h3>${esc(resultTrivia)}</div>`}<div class="flyer"><p>森宮劇文学</p><h3>ベールダウン</h3><p>2027年1月末 公演予定<br>公演日程・劇場名は後日掲載</p><p>本当の物語は、劇場で。</p></div>${mori?`<p style="font-size:.9cqw;line-height:1.8">プチ情報：${esc(resultTrivia)}</p>`:''}<div class="result-actions">${button('replay','もう一度遊ぶ','primary pink')}${button('copy','結果をコピー')}</div><p id="copy-status" aria-live="polite" style="font-size:.9cqw"></p></div></div></section>`;tone(m?'good':'bell');
  }
  function showModal(title,body,actions=button('closeModal','閉じる','primary')){paused=true;modal.hidden=false;modal.innerHTML=`<section class="modal-box window" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${body}<div style="margin-top:24px">${actions}</div></section>`;modal.querySelector('button')?.focus();}
  function closeModal(){modal.hidden=true;modal.innerHTML='';paused=false;lastTick=performance.now();}
- function help(){showModal('遊び方',`<p>受付で会とプロフィールを選び、5人と順番に話します。その後、3人を指名してもう一度話します。</p><div class="help-grid"><div><b>右のカード</b><p>話題を選ぶと、相手の言葉と返答の選択肢が出ます。使ったカードは補充されます。相手の質問に返す短い続きが出ることもあります。</p><b>ハート</b><p>相手ごとの好感度。0.1〜5.0で変わります。最後は指名した3人から判定します。</p></div><div><b>緊張</b><p>失言や盛り下がりで上昇。高いと返答がぎこちなくなり、好感度が上がりにくくなります。</p><b>気持ちを整える</b><p>深呼吸は10秒を使って緊張を下げます。「緊張を伝える」は1会話に1回使えます。</p></div></div><p><b>ふたりの空気と踏み込み</b>：会話が続けて弾み、落ち着いているときの「少し踏み込む」は好印象を上乗せできます。早すぎると緊張が増え、返答が合わないと通常より響きます。1人との会話に1回です。</p><p><b>相手からの質問</b>：会話の途中で、相手から急に話題を振られることがあります。返答の時間は会に応じて8・7・6秒。通常の持ち時間も進みます。時間切れは好感度の減点なし・緊張が少し増えます。Escの一時停止は両方の時計を止めます。</p><p>進行はこの端末に自動保存します。タイトルの「続きから」で再開できます。「思い出」では、出会った人と実際に見た会話、プチ情報を読み返せます。</p><p>試作では「会話を終える」で時間前に次へ進めます。受付で「お試し30秒」も選べます。画面を離れると時間は止まります。</p><p>スマートフォンは横持ちで、カードと返答をタップして遊べます。縦向きにした間は時計が止まります。</p><p>操作：数字1〜4でカード、数字1〜3で返答、Enterで会話を続ける、Escで一時停止。人物は仮イラスト、会話・数値は調整中です。</p>`);}
+ function help(){showModal('遊び方',`<p>受付で会とプロフィールを選び、5人と順番に話します。その後、3人を指名してもう一度話します。</p><div class="help-grid"><div><b>右のカード</b><p>話題を選ぶと、相手の言葉と返答の選択肢が出ます。使ったカードは補充されます。相手の質問に返す短い続きが出ることもあります。</p><b>ハート</b><p>相手ごとの好感度。0.1〜5.0で変わります。最後は指名した3人から判定します。</p></div><div><b>緊張</b><p>失言や盛り下がりで上昇。高いと返答がぎこちなくなり、好感度が上がりにくくなります。</p><b>気持ちを整える</b><p>深呼吸は10秒を使って緊張を下げます。「緊張を伝える」は1会話に1回使えます。</p></div></div><p><b>ふたりの空気と踏み込み</b>：会話が続けて弾み、落ち着いているときの「少し踏み込む」は好印象を上乗せできます。早すぎると緊張が増え、返答が合わないと通常より響きます。1人との会話に1回です。</p><p><b>相手からの質問</b>：会話の途中で、相手から急に話題を振られることがあります。返答の時間は会に応じて8・7・6秒。通常の持ち時間も進みます。時間切れは好感度の減点なし・緊張が少し増えます。Escの一時停止は両方の時計を止めます。</p><p><b>会ごとの会話</b>：うま〇棒は気持ちを聞いて返す会話。薔薇では違う希望をどう相談するか、かにでは相談したあとの例外も話します。好みが違っていても近づけます。話してわかった一面は、再指名の続きと結果に残ります。</p><p>進行はこの端末に自動保存します。タイトルの「続きから」で再開できます。「思い出」では、出会った人と実際に見た会話、プチ情報を読み返せます。</p><p>「この会話を締めくくる」で時間前に次へ進めます。相手が示した境界を無視すると、読む間・考える間も毎秒0.1ずつ好感度が下がります。相手に合う対応か、受け止めて締める判断が必要です。笑ってうなずくだけでは止まりません。一時停止中は止まります。受付で「お試し30秒」も選べます。画面を離れると時間は止まります。</p><p>スマートフォンは横持ちで、カードと返答をタップして遊べます。縦向きにした間は時計が止まります。</p><p>操作：数字1〜4でカード、数字1〜3で返答、Enterで会話を続ける、Escで一時停止。人物は仮イラスト、会話・数値は調整中です。</p>`);}
  root.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;tone();
   switch(a){
@@ -732,7 +895,8 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
    case'breathe':breathe();break;
    case'admit':admit();break;
    case'appeal':appeal();break;
-   case'finish':finishMeeting();break;
+   case'airReact':airAction(b.dataset.key);break;case'airFinish':airAction(a);break;
+   case'finish':finishMeeting(true);break;
    case'next':beginMeeting();break;
    case'arrivalNext':showArrival(arrivalStep+1);break;
    case'arrivalSkip':beginMeeting();break;
@@ -753,12 +917,13 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
  });
  modal.addEventListener('click',e=>{const a=e.target.closest('[data-action]')?.dataset.action;if(a==='closeModal')closeModal();if(a==='confirmHome'){checkpoint();closeModal();showTitle();}});
  modal.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const focusable=[...modal.querySelectorAll('button')];if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
- document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'){if(!modal.hidden)closeModal();else if(screen==='talk')showModal('一時停止','<p>時間は止まっています。</p>');return;}if(paused)return;if(screen==='talk'){const n=Number(e.key)-1;if(Number.isInteger(n)&&n>=0&&n<4){if(meeting.mode==='cards')chooseTopic(n);else if(['choices','quick'].includes(meeting.mode))chooseResponse(n);}if(e.key==='Enter'&&meeting.mode==='reaction')continueTalk();}});
+ document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'){if(!modal.hidden)closeModal();else if(screen==='talk')showModal('一時停止','<p>時間は止まっています。</p>');return;}if(paused)return;if(screen==='talk'&&meeting?.air?.active)return;if(screen==='talk'){const n=Number(e.key)-1;if(Number.isInteger(n)&&n>=0&&n<4){if(meeting.mode==='cards')chooseTopic(n);else if(['choices','quick'].includes(meeting.mode))chooseResponse(n);}if(e.key==='Enter'&&meeting.mode==='reaction')continueTalk();}});
  document.addEventListener('visibilitychange',()=>{checkpoint();lastTick=performance.now();});window.addEventListener('pagehide',checkpoint);setInterval(checkpoint,3000);
  const portraitPhone=()=>innerHeight>innerWidth&&(innerWidth<=600||matchMedia('(pointer:coarse)').matches);
  window.addEventListener('resize',()=>{lastTick=performance.now();window.VeilScene.apply(root);});
  setInterval(()=>{
   const now=performance.now(),delta=Math.min((now-lastTick)/1000,1);lastTick=now;if(screen!=='talk'||!meeting||paused||document.hidden||portraitPhone())return;
+  if(meeting.air?.active&&meeting.air.wait>0){meeting.air.wait=Math.max(0,meeting.air.wait-delta);if(meeting.air.wait===0){A.repair(meeting,E.person(g));meeting.text=A.profiles[E.person(g).id].reply;meeting.expression='neutral';renderTalk();}}const airLoss=A.tick(E.person(g),meeting,Math.min(delta,meeting.remaining));if(airLoss){const score=$('#score');if(score)score.textContent=(E.person(g).score/10).toFixed(1);const loss=$('#air-lost');if(loss)loss.textContent='−'+(meeting.air.lost/10).toFixed(1);}
   meeting.remaining=Math.max(0,meeting.remaining-delta);if(meeting.mode==='quick')meeting.quickRemaining=Math.max(0,meeting.quickRemaining-delta);
   const timer=$('#timer');if(timer){timer.querySelector('span').textContent=formatTime(meeting.remaining);timer.classList.toggle('urgent',meeting.remaining<=20);}updateClockUI();
   if(meeting.remaining<=0){finishMeeting();return;}
@@ -767,9 +932,9 @@ root.VeilScene={apply,reference:{background:[1672,941],estimatedVanishingPoint:[
  },200);
  function checkpoint(){if(!g||!['arrival','encounter','talk','transition','nominate','envelope','result'].includes(screen))return false;return V.save(storage,{screen,config,game:g,meeting,selected,arrivalStep,preparation,resultTrivia});}
  function resumeGame(){const saved=V.load(storage,D);if(!saved){showTitle();return;}config=saved.config;g=saved.game;g.config=config;meeting=saved.meeting;selected=saved.selected||[];arrivalStep=saved.arrivalStep||0;preparation=saved.preparation??null;resultTrivia=saved.resultTrivia||null;paused=false;lastTick=performance.now();screen=saved.screen;S.init(g);if(screen==='talk')renderTalk();else if(screen==='encounter')showEncounter();else if(screen==='arrival')showArrival(arrivalStep);else if(screen==='nominate')nomination();else if(screen==='transition')renderTransition(g.people.find(p=>p.id===g.evaluations.at(-1)?.id)||g.people[0]);else if(screen==='envelope')showResultEnvelope();else showResults();}
- function showMemories(){const b=V.book(storage);let seen=[];try{seen=JSON.parse(storage?.getItem('veil-trivia')||'[]');}catch{}if(!Array.isArray(seen))seen=[];const clips=Object.values(b.clips).filter(c=>D.people.some(p=>p.id===c.personId));showModal('思い出',`<p>出会った人 ${new Set(b.met.filter(id=>D.people.some(p=>p.id===id))).size} / 28人　・　プチ情報 ${new Set(seen.filter(i=>Number.isInteger(i)&&i>=0&&i<D.trivia.length)).size} / ${D.trivia.length}</p>${clips.length?clips.map(c=>`<details class="memory-entry"><summary>${esc(c.name)}／${esc(c.stage)}</summary><p>${esc(c.line).replaceAll('\n','<br>')}</p></details>`).join(''):'<p>パーティーで出会った人や、実際に交わした会話が残ります。</p>'}${seen.filter(i=>Number.isInteger(i)&&i>=0&&i<D.trivia.length).map(i=>`<p class="memory-trivia">${esc(D.trivia[i])}</p>`).join('')}`);}
+ function showMemories(){const b=V.book(storage);let seen=[];try{seen=JSON.parse(storage?.getItem('veil-trivia')||'[]');}catch{}if(!Array.isArray(seen))seen=[];const clips=Object.values(b.clips).filter(c=>D.people.some(p=>p.id===c.personId));showModal('思い出',`<p>話してわかった一面 ${Q.collection(b)} / 30　・　出会った人 ${new Set(b.met.filter(id=>D.people.some(p=>p.id===id))).size} / 28人　・　プチ情報 ${new Set(seen.filter(i=>Number.isInteger(i)&&i>=0&&i<D.trivia.length)).size} / ${D.trivia.length}</p>${clips.length?clips.map(c=>`<details class="memory-entry"><summary>${esc(c.name)}／${esc(c.stage)}</summary><p>${esc(c.line).replaceAll('\n','<br>')}</p></details>`).join(''):'<p>パーティーで出会った人や、実際に交わした会話が残ります。</p>'}${seen.filter(i=>Number.isInteger(i)&&i>=0&&i<D.trivia.length).map(i=>`<p class="memory-trivia">${esc(D.trivia[i])}</p>`).join('')}`);}
  // Small read-only debug surface for local verification; no personal data are collected.
- window.VeilPrototype={getState:()=>JSON.parse(JSON.stringify({screen,game:g,meeting,selected,paused,arrivalStep,preparation})),version:'0.7'};
+ window.VeilPrototype={getState:()=>JSON.parse(JSON.stringify({screen,game:g,meeting,selected,paused,arrivalStep,preparation})),version:'0.9'};
  showTitle();
 })();
 </script>
